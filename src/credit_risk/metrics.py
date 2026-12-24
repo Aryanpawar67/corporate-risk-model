@@ -58,3 +58,18 @@ def best_threshold(y_true, y_prob, cost_fn: float = 5.0, cost_fp: float = 1.0) -
         for t in candidates
     ]
     return float(candidates[int(np.argmin(costs))])
+
+
+def expected_cost(y_true, y_prob, threshold: float, cost_fn: float = 5.0, cost_fp: float = 1.0) -> float:
+    """Total cost of the decisions made at one threshold."""
+    y_true = np.asarray(y_true)
+    flagged = np.asarray(y_prob) >= threshold
+    return float(cost_fn * np.sum(~flagged & (y_true == 1)) + cost_fp * np.sum(flagged & (y_true == 0)))
+
+
+def calibration_error(y_true, y_prob, n_bins: int = 10) -> float:
+    """Average gap between predicted and actual rate, over equal-sized groups ordered by score."""
+    order = np.argsort(y_prob, kind="stable")
+    groups = zip(np.array_split(np.asarray(y_true)[order], n_bins), np.array_split(np.asarray(y_prob)[order], n_bins),
+                 strict=True)
+    return float(sum(len(t) * abs(t.mean() - p.mean()) for t, p in groups) / len(order))

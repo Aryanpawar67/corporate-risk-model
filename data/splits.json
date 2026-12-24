@@ -7,17 +7,17 @@
     "train": {
       "rows": 6192,
       "bankrupt": 296,
-      "sha256": "cbcfd953eee48209c4572ccea79bc0c32f4ccd4898667b8bb5213e7458610db6"
+      "sha256": "a675d91cdb1be565c61fd3c08f5915af08dcf1b9dc440543ffc5c1dd33d43fab"
     },
     "val": {
       "rows": 2064,
       "bankrupt": 98,
-      "sha256": "2d41466318a54a7fa685a581aa18329edea64c653d93cc4e787d22bbc9c02f96"
+      "sha256": "ffd6636622e8ee3667223cf4d171b956dc115795cc8ece5bc9aa529def2a55ee"
     },
     "test": {
       "rows": 2065,
       "bankrupt": 99,
-      "sha256": "99f78a70123caf8afa7abdcc1b27229ceb327b4e7c71d35b03b4482b51cd0691"
+      "sha256": "e8c0ae092f6b38b0ad6cc2e77c726c28bca0b83e4620c26caa0f57661bb1bbc2"
     }
   }
 }

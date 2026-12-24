@@ -2,9 +2,15 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from catboost import CatBoostClassifier
 from lightgbm import LGBMClassifier
 from scipy.stats import loguniform, randint, uniform
+from sklearn.ensemble import StackingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedKFold
 from xgboost import XGBClassifier
 
 from credit_risk.baseline import make_models
@@ -56,3 +62,26 @@ SEARCH_SPACES = {
         "rsm": uniform(0.3, 0.7),  # share of features tried at each split
     },
 }
+
+PARAMS_FILE = Path("configs/tuned_params.json")
+
+
+def tuned_params(path: Path = PARAMS_FILE) -> dict[str, dict]:
+    """Settings chosen by `credit_risk.tune`."""
+    return json.loads(path.read_text())
+
+
+def tuned_boosters(seed: int = SEED) -> dict:
+    params = tuned_params()
+    return {name: model.set_params(**params[name]) for name, model in make_boosters(seed).items()}
+
+
+def make_stack(boosters: dict, inner_folds: int = 3, seed: int = SEED) -> StackingClassifier:
+    """Logistic regression on top of the boosters, trained on out-of-fold predictions so it cannot see their overfit."""
+    return StackingClassifier(
+        estimators=list(boosters.items()),
+        final_estimator=LogisticRegression(),
+        cv=StratifiedKFold(inner_folds, shuffle=True, random_state=seed),
+        stack_method="predict_proba",
+        n_jobs=1,
+    )

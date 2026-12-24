@@ -11,4 +11,15 @@ jobs:
       - run: uv sync --dev
       - run: uv run ruff check .
       - run: uv run pytest -q
-      # Eval gate (added in phase 2): fails the build when quality drops below threshold
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t corporate-risk-model .
+      - run: docker run -d --name api -p 8000:8000 corporate-risk-model
+      - run: curl -sf --retry 30 --retry-delay 1 --retry-all-errors localhost:8000/health
+      - run: |
+          curl -sf -X POST localhost:8000/score -H 'content-type: application/json' \
+            -d @examples/risky_company.json | grep '"decision":"decline"'
+      - if: failure()
+        run: docker logs api

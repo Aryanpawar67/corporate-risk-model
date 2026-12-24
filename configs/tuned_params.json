@@ -1,6 +1,6 @@
 {
   "logistic_regression": {
-    "logisticregression__C": 7.579479953348009
+    "logisticregression__C": 6.351221010640703
   },
   "lightgbm": {
     "colsample_bytree": 0.7637655990477874,
@@ -22,9 +22,9 @@
   },
   "catboost": {
     "depth": 5,
-    "iterations": 417,
-    "l2_leaf_reg": 2.816787814974815,
-    "learning_rate": 0.07451976741149181,
-    "rsm": 0.9486612060556558
+    "iterations": 587,
+    "l2_leaf_reg": 8.75390351800604,
+    "learning_rate": 0.10975124931080778,
+    "rsm": 0.5697915517779413
   }
 }

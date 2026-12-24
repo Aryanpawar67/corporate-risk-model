@@ -6,6 +6,7 @@ import pytest
 from sklearn.datasets import make_classification
 
 from credit_risk import data
+from credit_risk.model import FEATURES
 
 
 @pytest.fixture
@@ -72,3 +73,14 @@ def test_shared_zeros_and_missing_values_do_not_make_rows_copies():
     df = pd.DataFrame(np.zeros((4, 20)))
     df.loc[2:, :] = np.nan
     assert len(set(data.statement_groups(df))) == 4
+
+
+def test_leaky_column_is_removed_but_rows_are_unchanged(frame):
+    with_leak = frame.rename(columns={"Attr6": "Attr27"})
+    cleaned = data.clean(with_leak)
+    assert "Attr27" not in cleaned
+    pd.testing.assert_frame_equal(cleaned, data.clean(with_leak, drop_leaky=False).drop(columns="Attr27"))
+
+
+def test_no_feature_offered_to_the_api_is_leaky():
+    assert not set(data.LEAKY_COLUMNS) & set(FEATURES)

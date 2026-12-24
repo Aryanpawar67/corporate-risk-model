@@ -8,7 +8,6 @@ The validation and test splits are not used here.
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pandas as pd
 from sklearn.base import clone
@@ -16,12 +15,11 @@ from sklearn.model_selection import RandomizedSearchCV
 
 from credit_risk.baseline import COLUMNS, N_FOLDS, cross_validate_model, make_folds
 from credit_risk.data import SEED, frame_hash, load_splits, xy
-from credit_risk.models import SEARCH_SPACES, make_candidates
+from credit_risk.models import PARAMS_FILE, SEARCH_SPACES, make_candidates
 from credit_risk.runs import save_run
 
 TUNE_SEED = SEED + 1  # fold shuffle used only for choosing settings
 N_CANDIDATES = 15
-PARAMS_FILE = Path("configs/tuned_params.json")
 
 
 def tune(name: str, model, X, y, n_candidates: int = N_CANDIDATES, n_jobs: int = -1) -> dict:

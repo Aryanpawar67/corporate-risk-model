@@ -1,0 +1,194 @@
+{
+  "models": {
+    "catboost": {
+      "pr_auc": 0.6178204918193348,
+      "pr_auc_random": 0.04794188861985472,
+      "roc_auc": 0.9067326366410802,
+      "recall_at_p50": 0.5959595959595959,
+      "brier": 0.02725759767856542,
+      "accuracy": 0.9685230024213075,
+      "accuracy_majority_baseline": 0.9520581113801453,
+      "precision": 0.8035714285714286,
+      "recall": 0.45454545454545453,
+      "threshold": 0.5
+    },
+    "logistic_regression": {
+      "pr_auc": 0.5080537975738969,
+      "pr_auc_random": 0.04794188861985472,
+      "roc_auc": 0.8721189514678833,
+      "recall_at_p50": 0.48484848484848486,
+      "brier": 0.0319731817891438,
+      "accuracy": 0.9602905569007264,
+      "accuracy_majority_baseline": 0.9520581113801453,
+      "precision": 0.6976744186046512,
+      "recall": 0.30303030303030304,
+      "threshold": 0.5
+    },
+    "soft_vote": {
+      "pr_auc": 0.6350701686759389,
+      "pr_auc_random": 0.04794188861985472,
+      "roc_auc": 0.9233998170925943,
+      "recall_at_p50": 0.6363636363636364,
+      "brier": 0.026745558330275407,
+      "accuracy": 0.9690072639225181,
+      "accuracy_majority_baseline": 0.9520581113801453,
+      "precision": 0.9069767441860465,
+      "recall": 0.3939393939393939,
+      "threshold": 0.5
+    },
+    "majority_class": {
+      "pr_auc": 0.04794188861985472,
+      "pr_auc_random": 0.04794188861985472,
+      "roc_auc": 0.5,
+      "recall_at_p50": 0.0,
+      "brier": 0.04564348305429909,
+      "accuracy": 0.9520581113801453,
+      "accuracy_majority_baseline": 0.9520581113801453,
+      "precision": 0.0,
+      "recall": 0.0,
+      "threshold": 0.5
+    }
+  },
+  "bootstrap": {
+    "catboost": {
+      "intervals": {
+        "pr_auc": [
+          0.5278071896200193,
+          0.7036384490425932
+        ],
+        "roc_auc": [
+          0.87453974502557,
+          0.937518959059343
+        ],
+        "recall_at_p50": [
+          0.473108504398827,
+          0.7216851704996035
+        ],
+        "brier": [
+          0.021383377485798456,
+          0.0338178063525393
+        ]
+      },
+      "pr_auc_gap": [
+        0.0,
+        0.0
+      ]
+    },
+    "logistic_regression": {
+      "intervals": {
+        "pr_auc": [
+          0.4053751960523839,
+          0.607741628712573
+        ],
+        "roc_auc": [
+          0.8213990690519712,
+          0.9168649765112477
+        ],
+        "recall_at_p50": [
+          0.3258361640972041,
+          0.6464915548931943
+        ],
+        "brier": [
+          0.026331082240973944,
+          0.038195393895163174
+        ]
+      },
+      "pr_auc_gap": [
+        -0.20476255079558103,
+        -0.023198853231736215
+      ]
+    },
+    "soft_vote": {
+      "intervals": {
+        "pr_auc": [
+          0.5432300731103572,
+          0.7191655603722366
+        ],
+        "roc_auc": [
+          0.8931296951142972,
+          0.9498142354496021
+        ],
+        "recall_at_p50": [
+          0.48540623403168115,
+          0.7252801120448179
+        ],
+        "brier": [
+          0.020957398057108206,
+          0.03351060131727678
+        ]
+      },
+      "pr_auc_gap": [
+        -0.0019015537282113081,
+        0.037969813730280626
+      ]
+    },
+    "majority_class": {
+      "intervals": {
+        "pr_auc": [
+          0.03922518159806295,
+          0.05812348668280871
+        ],
+        "roc_auc": [
+          0.5,
+          0.5
+        ],
+        "recall_at_p50": [
+          0.0,
+          0.0
+        ],
+        "brier": [
+          0.03776015629040473,
+          0.05485164667712569
+        ]
+      },
+      "pr_auc_gap": [
+        -0.6555319930960133,
+        -0.48096518776052727
+      ]
+    }
+  },
+  "decision": {
+    "threshold": 0.19525589900052417,
+    "accuracy": 0.9588377723970944,
+    "precision": 0.57,
+    "recall": 0.5757575757575758,
+    "cost": 253.0,
+    "cost_at_0.5": 281.0,
+    "cost_approve_everyone": 495.0
+  },
+  "calibration_error": 0.00907402105860096,
+  "by_size": {
+    "smallest": {
+      "firms": 517.0,
+      "bankrupt": 27.0,
+      "approval_rate": 0.9458413926499033,
+      "good_firms_declined": 0.03877551020408163,
+      "bankruptcies_missed": 0.6666666666666667
+    },
+    "small": {
+      "firms": 516.0,
+      "bankrupt": 23.0,
+      "approval_rate": 0.9554263565891473,
+      "good_firms_declined": 0.02231237322515213,
+      "bankruptcies_missed": 0.4782608695652174
+    },
+    "large": {
+      "firms": 516.0,
+      "bankrupt": 32.0,
+      "approval_rate": 0.9418604651162791,
+      "good_firms_declined": 0.01652892561983471,
+      "bankruptcies_missed": 0.3125
+    },
+    "largest": {
+      "firms": 516.0,
+      "bankrupt": 17.0,
+      "approval_rate": 0.9631782945736435,
+      "good_firms_declined": 0.01002004008016032,
+      "bankruptcies_missed": 0.17647058823529416
+    }
+  },
+  "model_version": "catboost-cbcfd953",
+  "test_sha256": "99f78a70123caf8afa7abdcc1b27229ceb327b4e7c71d35b03b4482b51cd0691",
+  "test_rows": 2065,
+  "test_bankrupt": 99
+}

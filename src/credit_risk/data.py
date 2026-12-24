@@ -62,6 +62,11 @@ def read_arff(zip_path: Path, name: str = ARFF_NAME) -> pd.DataFrame:
     return pd.read_csv(io.StringIO(body), names=columns, na_values="?", skipinitialspace=True)
 
 
+# Attr27 (operating profit / financial expenses) is blank for some firms with zero expenses and filled in
+# for others, and which one happens tracks the outcome. See `credit_risk.leakage` and docs/INCIDENTS.md.
+LEAKY_COLUMNS = ["Attr27"]
+
+
 def statement_groups(X: pd.DataFrame, min_shared: int = MIN_SHARED_VALUES) -> np.ndarray:
     """Label rows so that near-copies of the same financial statement get the same group number."""
     n = len(X)
@@ -76,7 +81,7 @@ def statement_groups(X: pd.DataFrame, min_shared: int = MIN_SHARED_VALUES) -> np
     return connected_components(shared >= min_shared, directed=False)[1]
 
 
-def clean(df: pd.DataFrame) -> pd.DataFrame:
+def clean(df: pd.DataFrame, drop_leaky: bool = True) -> pd.DataFrame:
     """Keep one row per financial statement. Missing values stay NaN: imputation is fitted inside training folds.
 
     When copies disagree on the label, the bankrupt row is kept, because that firm did fail.
@@ -84,7 +89,8 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
     df = df.drop_duplicates().astype({TARGET: int}).reset_index(drop=True)
     groups = pd.Series(statement_groups(df.drop(columns=TARGET)))
     keep = df[TARGET].groupby(groups).idxmax()
-    return df.loc[sorted(keep)].reset_index(drop=True)
+    df = df.loc[sorted(keep)].reset_index(drop=True)
+    return df.drop(columns=LEAKY_COLUMNS, errors="ignore") if drop_leaky else df
 
 
 def split(df: pd.DataFrame, seed: int = SEED) -> dict[str, pd.DataFrame]:
