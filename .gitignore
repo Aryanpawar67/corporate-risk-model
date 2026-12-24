@@ -1,0 +1,31 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# data & artifacts (commit small fixtures only)
+data/raw/
+data/index/
+*.sqlite
+*.db
+qdrant_storage/
+checkpoints/
+runs/
+*.safetensors
+*.bin
+*.gguf
+
+# os / editors
+.DS_Store
+.idea/
+.vscode/
