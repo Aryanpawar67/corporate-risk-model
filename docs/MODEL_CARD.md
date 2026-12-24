@@ -11,7 +11,7 @@
 ## Performance
 Test set (2,065 companies, 99 bankrupt): PR-AUC 0.256 [0.186, 0.355], ROC-AUC 0.819 [0.777, 0.861], Brier 0.041.
 Calibration error 0.009. At threshold 0.183: precision 32%, recall 33%. PR-AUC is not clearly different from a tuned
-logistic regression (0.272).
+logistic regression (0.272). This is far below cross-validation (0.388) for reasons only partly understood; see the README.
 
 ## Threshold
 Chosen on the validation split to minimise cost, with a missed bankruptcy costing 5 times a wrongly declined firm. That

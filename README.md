@@ -33,8 +33,12 @@ Full story: [docs/INCIDENTS.md](docs/INCIDENTS.md).
 - **It ranks risk about 5 times better than chance**, but it is not clearly better than logistic regression on PR-AUC.
 - At the chosen threshold (0.183) it catches **33% of bankruptcies**, and **32% of its flags are right**. If a missed
   bankruptcy costs 5 times a wrongly declined firm, that is **19% cheaper than approving everyone** (399 vs 495).
-- **Test is well below cross-validation** (0.256 vs 0.384). Tuning reused the CV rows, and 99 bankruptcies make any single
-  split noisy, but I have not proved either is the cause.
+- **Test is far below cross-validation (0.256 vs 0.388), and I can only partly say why.** Without touching the test set again:
+  - Tuning is not the cause: nested CV, which removes tuning optimism, still gives 0.372.
+  - Ordinary split luck is a poor explanation: over 100 random re-splits of the other data, retraining each time, the mean is
+    0.434 and the lowest is 0.347. (Those splits share firms, so true variation is somewhat wider.)
+  - The validation split scored 0.433. All three models I tested also did worse on test than in CV, so it is not only CatBoost.
+  - I treat 0.256 as the cautious estimate. The truth may be higher, but I have not shown that.
 - **This is the second time the test set was scored.** The first, with `Attr27` included, is in git history (commit `ef55325`, `reports/superseded/`).
   The fix came from training data only and lowered the score, so it was not a way of picking a better result.
 
@@ -109,6 +113,7 @@ uv run python -m credit_risk.ensemble    # soft vote and stacking vs the best si
 uv run python -m credit_risk.benchmark   # serial vs parallel training (run on an idle machine)
 uv run python -m credit_risk.train       # calibrate, choose the threshold, save the model
 uv run python -m credit_risk.evaluate --reproduce   # check the published test results
+uv run python -m credit_risk.gap         # why test is below cross-validation (about 5 min)
 uv run python -m credit_risk.drift       # PSI against the dataset's other files
 ```
 
