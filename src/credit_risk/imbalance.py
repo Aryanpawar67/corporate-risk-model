@@ -17,8 +17,8 @@ from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import QuantileTransformer
 
 from credit_risk.baseline import COLUMNS, N_FOLDS, cross_validate_model
-from credit_risk.compare import format_interval, paired_interval
 from credit_risk.data import SEED, frame_hash, load_splits, xy
+from credit_risk.metrics import format_interval, paired_interval
 from credit_risk.models import tuned_boosters
 from credit_risk.runs import save_run
 

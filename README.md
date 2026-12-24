@@ -13,9 +13,10 @@ to a lender, and it tests popular fixes such as SMOTE and ensembling instead of 
 ## The most important thing I found
 
 My first version scored **0.62 PR-AUC** on the test set and looked great. Then an API response showed a company rated 99%
-likely to fail *because one ratio was blank*. Among firms with zero financial expenses, those with that ratio left blank
-went bankrupt 24.5% of the time; those with it filled in, 0.2%. The model was reading how the data had been recorded, not
-the company's finances. I removed the column, re-ran everything, and the score fell to **0.26**. That is the real number.
+likely to fail *because one ratio was blank*. Firms with that blank went bankrupt 24.5% of the time, against 3.4% of the
+rest, and a plain blank/not-blank flag scored as well as the ratio itself. The same column also contradicts two others in a
+third of rows, almost all of them healthy firms. I cannot trust that signal to exist in a lender's own data, so I removed
+the column and re-ran everything. The score fell to **0.26**, and that is the number I stand behind.
 Full story: [docs/INCIDENTS.md](docs/INCIDENTS.md).
 
 ## Results
@@ -34,7 +35,7 @@ Full story: [docs/INCIDENTS.md](docs/INCIDENTS.md).
   bankruptcy costs 5 times a wrongly declined firm, that is **19% cheaper than approving everyone** (399 vs 495).
 - **Test is well below cross-validation** (0.256 vs 0.384). Tuning reused the CV rows, and 99 bankruptcies make any single
   split noisy, but I have not proved either is the cause.
-- **This is the second time the test set was scored.** The first, with the leaky column, is kept in `reports/superseded/`.
+- **This is the second time the test set was scored.** The first, with `Attr27` included, is in git history (commit `ef55325`, `reports/superseded/`).
   The fix came from training data only and lowered the score, so it was not a way of picking a better result.
 
 ![Precision-recall and reliability plots](reports/test_figures.png)
@@ -68,12 +69,18 @@ With fresh data, the soft vote is the first thing I would re-test.
 
 </details>
 
+### Side study: is this common in credit data?
+
+I built an audit that asks how well a model can predict default from *only which fields are blank*, and ran it on four
+public sources. The Polish files are the exception (AUC 0.68 to 0.87). In the other three the signal is negligible (0.51 to
+0.54). Method and results: [docs/MISSING_DATA_AUDIT.md](docs/MISSING_DATA_AUDIT.md).
+
 ## Architecture
 
 ```text
 UCI zip ──► data.py ──────────► train 60% ──► tune / imbalance / ensemble   (cross-validation experiments)
  checksum   drop near-copies        │
-            drop leaky column       │
+            drop suspect column      │
             shuffle + stratify      └───────► train.py: CatBoost + Platt calibration
                                                  ▲                 │
                                 val 20% ─────────┘ (threshold)     ▼
@@ -94,7 +101,7 @@ Reproduce every number above, from a clean checkout:
 uv sync
 uv run pytest -q
 uv run python -m credit_risk.data        # download, clean, split
-uv run python -m credit_risk.leakage     # evidence for removing one column
+uv run python -m credit_risk.missing_audit   # do blank fields predict default? 8 files, 4 sources
 uv run python -m credit_risk.baseline    # majority class and logistic regression
 uv run python -m credit_risk.tune        # tune the single models
 uv run python -m credit_risk.imbalance   # SMOTE vs class weights vs neither

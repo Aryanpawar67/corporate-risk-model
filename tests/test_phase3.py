@@ -4,9 +4,9 @@ import pytest
 from imblearn.over_sampling import SMOTE
 from sklearn.datasets import make_classification
 
-from credit_risk.compare import paired_interval
 from credit_risk.ensemble import compare
 from credit_risk.imbalance import make_arms
+from credit_risk.metrics import paired_interval
 from credit_risk.models import make_boosters
 
 

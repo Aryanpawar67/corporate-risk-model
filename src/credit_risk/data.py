@@ -35,17 +35,17 @@ SEED = 42
 MIN_SHARED_VALUES = 16
 
 
-def download(path: Path = RAW_ZIP) -> Path:
-    """Fetch the zip if it is missing, and always check it is the exact file we built on."""
+def download(path: Path = RAW_ZIP, url: str = URL, sha256: str = SHA256) -> Path:
+    """Fetch the file if it is missing, and always check it is the exact one we built on."""
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
-        response = httpx.get(URL, follow_redirects=True, timeout=120)
+        response = httpx.get(url, follow_redirects=True, timeout=120)
         response.raise_for_status()
         content = response.content
     else:
         content = path.read_bytes()
     digest = hashlib.sha256(content).hexdigest()
-    if digest != SHA256:
+    if digest != sha256:
         raise ValueError(f"{path} has unexpected SHA-256 {digest}; the dataset changed or the file is corrupt")
     if not path.exists():
         path.write_bytes(content)
@@ -62,8 +62,8 @@ def read_arff(zip_path: Path, name: str = ARFF_NAME) -> pd.DataFrame:
     return pd.read_csv(io.StringIO(body), names=columns, na_values="?", skipinitialspace=True)
 
 
-# Attr27 (operating profit / financial expenses) is blank for some firms with zero expenses and filled in
-# for others, and which one happens tracks the outcome. See `credit_risk.leakage` and docs/INCIDENTS.md.
+# Attr27 (operating profit / financial expenses): whether it is blank predicts bankruptcy so strongly that it
+# carried the model, and the column contradicts Attr11 and Attr18 in a third of rows. See `credit_risk.missing_audit` and docs/INCIDENTS.md.
 LEAKY_COLUMNS = ["Attr27"]
 
 

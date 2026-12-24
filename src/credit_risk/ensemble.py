@@ -11,9 +11,8 @@ from joblib import Parallel, delayed
 from sklearn.model_selection import RepeatedStratifiedKFold
 
 from credit_risk.baseline import COLUMNS, N_FOLDS
-from credit_risk.compare import format_interval, paired_interval
 from credit_risk.data import SEED, frame_hash, load_splits, xy
-from credit_risk.metrics import report
+from credit_risk.metrics import format_interval, paired_interval, report
 from credit_risk.models import make_stack, tuned_boosters
 from credit_risk.runs import save_run
 

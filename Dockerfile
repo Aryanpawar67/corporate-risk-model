@@ -3,9 +3,9 @@ WORKDIR /app
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 COPY pyproject.toml uv.lock README.md ./
 # Dependencies first, so a code or model change does not download them again.
-RUN uv sync --no-dev --frozen --no-cache --no-install-project
+RUN uv sync --no-default-groups --frozen --no-cache --no-install-project
 COPY src ./src
-RUN uv sync --no-dev --frozen --no-cache
+RUN uv sync --no-default-groups --frozen --no-cache
 COPY artifacts ./artifacts
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 RUN useradd --create-home app

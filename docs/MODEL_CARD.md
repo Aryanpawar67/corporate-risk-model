@@ -48,7 +48,7 @@ means investigate, and check performance once outcomes are known; it does not pr
 ## Known limits
 - One country, 2000 to 2013, with no dates or firm IDs. A time-based test was not possible, so real-world performance is
   likely lower than the figures above.
-- `Attr27` was removed because its blanks leaked the outcome (`INCIDENTS.md`). `Attr21` (sales growth) shows a milder
+- `Attr27` was removed because its blanks carried the model and its values are inconsistent (`INCIDENTS.md`). `Attr21` (sales growth) shows a milder
   version: 17.9% bankrupt when blank, 3.8% otherwise. It was kept because a firm can lack prior-year sales for real reasons
   and removing it changed little, but it needs checking against any new data source.
 - Missing ratios carry signal here. If another lender's data is missing for different reasons, scores will shift.

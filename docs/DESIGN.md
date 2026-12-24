@@ -11,7 +11,7 @@ licence **CC BY 4.0**. 64 financial ratios per company; the target is bankruptcy
 
 - **File used:** `3year.arff` only (bankruptcy within 3 years). It is the largest of the five files.
 - **Rows:** 10,503 raw → 10,416 without exact duplicates → **10,321** without near-copies. 493 bankrupt (4.8%).
-- **Columns:** 63 of the 64 ratios. `Attr27` is removed because its blanks leak the outcome (`INCIDENTS.md`, no. 2).
+- **Columns:** 63 of the 64 ratios. `Attr27` is removed because its blanks carried the model and its values are inconsistent (`INCIDENTS.md`, no. 2).
 - **Splits:** stratified 60/20/20, seed 42: 6,192 train / 2,064 validation / 2,065 test. Hashes in `data/splits.json`.
 - **Why not all ~43,000 rows.** The files have no firm ID, so combining them could put one firm in both train and test.
 - **No dates**, so a time-based split is not possible.
@@ -36,7 +36,7 @@ slightly optimistic; the test set gives the final answer. Models are compared by
 folds themselves vary a lot (only about 59 bankruptcies in each). Chosen settings are in `configs/tuned_params.json`.
 
 ## Architecture
-`data.py` → experiments (`leakage`, `baseline`, `tune`, `imbalance`, `ensemble`, `benchmark`) → `train.py` → `artifacts/` →
+`data.py` → experiments (`missing_audit`, `baseline`, `tune`, `imbalance`, `ensemble`, `benchmark`) → `train.py` → `artifacts/` →
 `api.py` and `drift.py`. `evaluate.py` is the only code that scores the test split. Every step writes its config, seed,
 data hash and metrics to `runs/`.
 

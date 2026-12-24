@@ -4,22 +4,14 @@ version = "0.1.0"
 description = "Gradient-boosting ensemble (LightGBM, XGBoost, CatBoost) that flags high-risk borrowers, with honest imbalanced-data metrics, calibrated thresholds and a scoring API."
 readme = "README.md"
 requires-python = ">=3.11"
+# Only what the scoring API needs, so the Docker image stays small.
 dependencies = [
     "pandas>=2.2",
     "numpy>=1.26",
-    "scipy>=1.11",
-    "scikit-learn>=1.5",
-    "lightgbm>=4.3",
-    "xgboost>=2.0",
     "catboost>=1.2",
-    "imbalanced-learn>=0.12",
-    "joblib>=1.4",
-    "pyyaml>=6.0",
-    "httpx>=0.27",
     "pydantic>=2.7",
     "fastapi>=0.111",
     "uvicorn[standard]>=0.30",
-    "matplotlib>=3.8",
 ]
 
 [project.optional-dependencies]
@@ -28,7 +20,20 @@ explain = [
 ]
 
 [dependency-groups]
+train = [
+    "scipy>=1.11",
+    "scikit-learn>=1.5",
+    "lightgbm>=4.3",
+    "xgboost>=2.0",
+    "imbalanced-learn>=0.12",
+    "joblib>=1.4",
+    "httpx>=0.27",
+    "matplotlib>=3.8",
+]
 dev = ["pytest>=8.2", "ruff>=0.5"]
+
+[tool.uv]
+default-groups = ["train", "dev"]
 
 [build-system]
 requires = ["hatchling"]
