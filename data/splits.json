@@ -1,0 +1,23 @@
+{
+  "source": "3year.arff",
+  "seed": 42,
+  "raw_rows": 10503,
+  "clean_rows": 10321,
+  "splits": {
+    "train": {
+      "rows": 6192,
+      "bankrupt": 296,
+      "sha256": "cbcfd953eee48209c4572ccea79bc0c32f4ccd4898667b8bb5213e7458610db6"
+    },
+    "val": {
+      "rows": 2064,
+      "bankrupt": 98,
+      "sha256": "2d41466318a54a7fa685a581aa18329edea64c653d93cc4e787d22bbc9c02f96"
+    },
+    "test": {
+      "rows": 2065,
+      "bankrupt": 99,
+      "sha256": "99f78a70123caf8afa7abdcc1b27229ceb327b4e7c71d35b03b4482b51cd0691"
+    }
+  }
+}

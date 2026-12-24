@@ -12,10 +12,17 @@ from sklearn.metrics import (
     accuracy_score,
     average_precision_score,
     brier_score_loss,
+    precision_recall_curve,
     precision_score,
     recall_score,
     roc_auc_score,
 )
+
+
+def recall_at_precision(y_true, y_prob, min_precision: float = 0.5) -> float:
+    """Best recall while at least min_precision of flagged borrowers are truly high risk (0 if never reached)."""
+    precision, recall, _ = precision_recall_curve(y_true, y_prob)
+    return float(recall[precision >= min_precision].max())  # the curve always ends at precision 1, recall 0
 
 
 def report(y_true, y_prob, threshold: float = 0.5) -> dict[str, float]:
@@ -28,6 +35,7 @@ def report(y_true, y_prob, threshold: float = 0.5) -> dict[str, float]:
         "pr_auc": average_precision_score(y_true, y_prob),
         "pr_auc_random": positive_rate,  # PR-AUC of a no-skill model, for context
         "roc_auc": roc_auc_score(y_true, y_prob),
+        "recall_at_p50": recall_at_precision(y_true, y_prob, 0.5),
         "brier": brier_score_loss(y_true, y_prob),
         "accuracy": accuracy_score(y_true, y_pred),
         "accuracy_majority_baseline": max(positive_rate, 1 - positive_rate),
