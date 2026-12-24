@@ -48,8 +48,9 @@ data hash and metrics to `runs/`.
 - **Threshold tuning cannot change PR-AUC**, which is computed over all thresholds. It is judged on cost instead.
 - **Comparing models:** fold-by-fold differences with a Nadeau-Bengio corrected interval, because CV folds share training
   rows and an ordinary t-test would be over-confident.
-- **The test score is not re-measured.** Its gap to CV was studied with nested CV and random re-splits of the train and
-  validation firms only (`gap.py`). Pooling the test firms in would settle more, but would end their use as a test set.
+- **The test firms were pooled once, on purpose.** The test score was so far below CV that one split could not be trusted, so
+  `gap.py --all-firms` averages over 50 re-splits. The cost is that no untouched test set remains. The model is therefore
+  frozen: any further tuning needs new data.
 - **Calibration:** Platt, isotonic and none compared by cross-fitted log loss on train. Platt won.
 
 ## Options rejected and why

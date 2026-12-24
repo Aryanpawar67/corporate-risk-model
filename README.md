@@ -30,19 +30,35 @@ Full story: [docs/INCIDENTS.md](docs/INCIDENTS.md).
 | **CatBoost, calibrated (shipped)** | **0.256 [0.19, 0.36]** | 0.819 | 0.172 | 0.041 | 0.952 |
 | Soft vote of three boosters | 0.288 [0.21, 0.40] | 0.835 | 0.232 | 0.040 | 0.952 |
 
-- **It ranks risk about 5 times better than chance**, but it is not clearly better than logistic regression on PR-AUC.
+- **This one split understates the model.** Over 50 random re-splits of all 10,321 firms, CatBoost averages **0.382** (95% of
+  splits between 0.314 and 0.455), about 8 times better than chance. See the table below.
 - At the chosen threshold (0.183) it catches **33% of bankruptcies**, and **32% of its flags are right**. If a missed
   bankruptcy costs 5 times a wrongly declined firm, that is **19% cheaper than approving everyone** (399 vs 495).
-- **Test is far below cross-validation (0.256 vs 0.388), and I can only partly say why.** Without touching the test set again:
-  - Tuning is not the cause: nested CV, which removes tuning optimism, still gives 0.372.
-  - Ordinary split luck is a poor explanation: over 100 random re-splits of the other data, retraining each time, the mean is
-    0.434 and the lowest is 0.347. (Those splits share firms, so true variation is somewhat wider.)
-  - The validation split scored 0.433. All three models I tested also did worse on test than in CV, so it is not only CatBoost.
-  - I treat 0.256 as the cautious estimate. The truth may be higher, but I have not shown that.
 - **This is the second time the test set was scored.** The first, with `Attr27` included, is in git history (commit `ef55325`, `reports/superseded/`).
   The fix came from training data only and lowered the score, so it was not a way of picking a better result.
 
 ![Precision-recall and reliability plots](reports/test_figures.png)
+
+### Why the test split scored so low
+
+The test score (0.256) was far below cross-validation (0.388), so I looked for the cause:
+
+| Check | PR-AUC | Conclusion |
+| --- | --- | --- |
+| Nested CV | 0.372 | Tuning optimism explains very little |
+| 100 re-splits of the non-test firms | 0.434, lowest 0.347 | Ordinary luck looked unlikely, so I checked the firms themselves |
+| **50 re-splits of all firms** | **0.382**, lowest 0.281 | The published split is worse than all 50 |
+| Same models, original test firms vs validation firms | 0.313 vs 0.478 | **The test split drew firms that are harder to predict** |
+
+| Model, 50 re-splits of all firms | Mean PR-AUC | 95% of splits | Difference from CatBoost [95% CI] |
+| --- | --- | --- | --- |
+| Logistic regression | 0.330 | 0.254 to 0.389 | -0.052 [-0.102, -0.002] |
+| **CatBoost** | **0.382** | 0.314 to 0.455 | - |
+| Soft vote | 0.388 | 0.313 to 0.471 | +0.006 [-0.008, +0.021] |
+
+Averaged this way, CatBoost does beat logistic regression, narrowly, and the ensemble still adds nothing measurable. The
+settings were tuned on 60% of these firms, so the averages may be slightly high. This check used the test firms, so they are
+no longer untouched data. No model or setting was changed because of it, and nothing should be tuned after it.
 
 ### What I tested, and what I found
 
@@ -56,7 +72,7 @@ Full story: [docs/INCIDENTS.md](docs/INCIDENTS.md).
 
 I chose CatBoost alone from the CV results, before scoring the test set. The soft vote then did slightly better on test
 (gap [+0.007, +0.064]). I did not switch, because choosing a model by its test score defeats the purpose of a test set.
-With fresh data, the soft vote is the first thing I would re-test.
+Over many re-splits that advantage disappears.
 
 <details><summary>Cross-validation table for the single models</summary>
 
@@ -114,6 +130,7 @@ uv run python -m credit_risk.benchmark   # serial vs parallel training (run on a
 uv run python -m credit_risk.train       # calibrate, choose the threshold, save the model
 uv run python -m credit_risk.evaluate --reproduce   # check the published test results
 uv run python -m credit_risk.gap         # why test is below cross-validation (about 5 min)
+uv run python -m credit_risk.gap --all-firms   # average over re-splits of every firm (about 2 min)
 uv run python -m credit_risk.drift       # PSI against the dataset's other files
 ```
 

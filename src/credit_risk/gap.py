@@ -1,6 +1,8 @@
 """Why is the test PR-AUC (0.256) so far below the cross-validated one (0.384)?
 
-Run `python -m credit_risk.gap` (about 5 minutes on 10 cores). The test split is not scored here: its published score is only read.
+Run `python -m credit_risk.gap` (about 5 minutes on 10 cores). It only reads the published test score.
+Run `python -m credit_risk.gap --all-firms` (about 2 minutes) to re-split every firm, test firms included.
+That ends the test split's use as untouched data, so nothing may be tuned or chosen after it.
 
 1. Nested CV: settings are re-tuned inside each outer training fold, so the outer score has no tuning optimism.
 2. Split luck: how much does PR-AUC move when train and validation firms are re-split at random and the
@@ -10,6 +12,7 @@ Run `python -m credit_risk.gap` (about 5 minutes on 10 cores). The test split is
 
 from __future__ import annotations
 
+import argparse
 import json
 
 import numpy as np
@@ -22,12 +25,14 @@ from sklearn.model_selection import ParameterSampler, StratifiedKFold, Stratifie
 from credit_risk.baseline import cross_validate_model, make_folds
 from credit_risk.data import SEED, frame_hash, load_splits, xy
 from credit_risk.evaluate import RESULTS_FILE
+from credit_risk.metrics import format_interval, paired_interval
 from credit_risk.model import RiskModel
-from credit_risk.models import SEARCH_SPACES, make_boosters, tuned_boosters
+from credit_risk.models import SEARCH_SPACES, make_boosters, make_candidates, tuned_boosters, tuned_params
 from credit_risk.runs import save_run
 from credit_risk.tune import N_CANDIDATES
 
 N_RESPLITS = 100
+N_ALL_FIRMS_SPLITS = 50
 
 
 def fit_score(model, X, y, fit_rows, score_rows) -> float:
@@ -58,7 +63,59 @@ def resplit_scores(model, X, y, n_splits: int = N_RESPLITS, n_jobs: int = -1) ->
     return np.array(Parallel(n_jobs=n_jobs)(delayed(fit_score)(model, X, y, a, b) for a, b in splitter.split(X, y)))
 
 
+def held_out_predictions(models: dict, X, y, n_splits: int = N_ALL_FIRMS_SPLITS, n_jobs: int = -1) -> list[tuple]:
+    """For each random split (60% to fit, 20% to score, like the real one): the scored rows and every model's output."""
+
+    def one_split(fit_rows, score_rows):
+        probs = {
+            name: clone(m).fit(X.iloc[fit_rows], y.iloc[fit_rows]).predict_proba(X.iloc[score_rows])[:, 1]
+            for name, m in models.items()
+        }
+        probs["soft_vote"] = np.mean([p for name, p in probs.items() if name != "logistic_regression"], axis=0)
+        return score_rows, probs
+
+    splitter = StratifiedShuffleSplit(n_splits, train_size=0.6, test_size=0.2, random_state=SEED)
+    return Parallel(n_jobs=n_jobs)(delayed(one_split)(a, b) for a, b in splitter.split(X, y))
+
+
+def all_firms() -> None:
+    splits = load_splits()
+    published = json.loads(RESULTS_FILE.read_text())["models"]
+    frame = pd.concat(splits.values(), ignore_index=True)
+    origin = np.repeat(list(splits), [len(part) for part in splits.values()])
+    X, y = xy(frame)
+    logistic = make_candidates()["logistic_regression"].set_params(**tuned_params()["logistic_regression"])
+    runs = held_out_predictions({"logistic_regression": logistic, **tuned_boosters()}, X, y)
+
+    scores = pd.DataFrame([{k: average_precision_score(y.iloc[rows], p) for k, p in probs.items()} for rows, probs in runs])
+    print(f"{len(y)} firms, {len(runs)} random splits\n\n| Model | Mean PR-AUC | 95% range | Lowest | Published test |")
+    print("| --- " * 5 + "|")
+    for name, column in scores.items():
+        low, high = np.percentile(column, [2.5, 97.5])
+        shown = f"{published[name]['pr_auc']:.3f}" if name in published else "-"
+        print(f"| {name} | {column.mean():.3f} | {low:.3f} to {high:.3f} | {column.min():.3f} | {shown} |")
+    for name in ("logistic_regression", "soft_vote"):
+        gain = paired_interval(scores[name], scores["catboost"], 0.25)
+        print(f"{name} minus catboost: {format_interval(gain)}")
+
+    # Average each firm's score over the splits that held it out, then compare the original groups.
+    total, count = np.zeros(len(y)), np.zeros(len(y))
+    for rows, probs in runs:
+        total[rows] += probs["catboost"]
+        count[rows] += 1
+    seen = count > 0
+    print("\nCatBoost on each original group, using only predictions made while the firm was held out:")
+    for name in splits:
+        rows = seen & (origin == name)
+        print(f"  {name:5s} {average_precision_score(y[rows], total[rows] / count[rows]):.3f} ({rows.sum()} firms)")
+    save_run("gap_all_firms", {"seed": SEED, "splits": len(runs)}, frame_hash(frame), scores.to_dict("list"))
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--all-firms", action="store_true", help="re-split every firm, test firms included")
+    if parser.parse_args().all_firms:
+        return all_firms()
     splits = load_splits()
     X, y = xy(splits["train"])
     X_val, y_val = xy(splits["val"])
