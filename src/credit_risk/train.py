@@ -1,4 +1,4 @@
-"""Phase 3d: build the model that ships.
+"""Build the model that ships.
 
 Run `python -m credit_risk.train`. CatBoost is fitted on train. Calibration is learned from
 out-of-fold train scores. The validation split is used for one thing: choosing the threshold.

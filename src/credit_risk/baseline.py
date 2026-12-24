@@ -1,4 +1,4 @@
-"""Phase 1 baselines: majority class and logistic regression, scored by CV on the training split.
+"""Baselines: majority class and logistic regression, scored by CV on the training split.
 
 Run `python -m credit_risk.baseline`. The validation and test splits are not used here.
 """

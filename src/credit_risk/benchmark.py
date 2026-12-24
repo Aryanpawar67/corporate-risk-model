@@ -1,4 +1,4 @@
-"""Phase 3c: how much training time does parallelism save?
+"""How much training time does parallelism save?
 
 Run `python -m credit_risk.benchmark` on an otherwise idle machine. Serial and parallel runs
 alternate, so slow drift such as CPU heating affects both equally. Every model uses one thread, so

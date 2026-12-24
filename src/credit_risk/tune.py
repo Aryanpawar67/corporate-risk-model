@@ -1,4 +1,4 @@
-"""Phase 2: tune each single model, then compare them on identical folds of the training split.
+"""Tune each single model, then compare them on identical folds of the training split.
 
 Run `python -m credit_risk.tune`. Settings are chosen on one shuffle of the folds and scored on
 another, so a model is not graded on the exact folds that picked its settings.

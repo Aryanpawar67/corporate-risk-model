@@ -1,4 +1,4 @@
-"""Phase 3a: does SMOTE help? Compare it with class weights and with doing nothing.
+"""Does SMOTE help? Compare it with class weights and with doing nothing.
 
 Run `python -m credit_risk.imbalance`. All resampling happens inside each training fold.
 

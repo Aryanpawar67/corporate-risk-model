@@ -43,4 +43,4 @@
   The old results are in git history (commit `ef55325`, `reports/superseded/`). This meant scoring the test set a second time, which is disclosed in
   the README.
 - **How I'd catch it sooner next time:** Audit blanks against the outcome before modelling, and be suspicious when one column
-  carries a model. The clue was there in phase 2: untuned boosters beat logistic regression by a surprising margin.
+  carries a model. The clue was there early: untuned boosters beat logistic regression by a surprising margin.

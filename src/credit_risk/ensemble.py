@@ -1,4 +1,4 @@
-"""Phase 3b: do soft voting or stacking beat the best single model?
+"""Do soft voting or stacking beat the best single model?
 
 Run `python -m credit_risk.ensemble`. Uses 5-fold CV repeated 3 times on the training split.
 """
