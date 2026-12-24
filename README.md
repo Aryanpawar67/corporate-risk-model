@@ -16,7 +16,7 @@ My first version scored **0.62 PR-AUC** on the test set and looked great. Then a
 likely to fail *because one ratio was blank*. Firms with that blank went bankrupt 24.5% of the time, against 3.4% of the
 rest, and a plain blank/not-blank flag scored as well as the ratio itself. The same column also contradicts two others in a
 third of rows, almost all of them healthy firms. I cannot trust that signal to exist in a lender's own data, so I removed
-the column and re-ran everything. The score fell to **0.26**, and that is the number I stand behind.
+the column and re-ran everything. On the same test set the score fell to **0.26**; averaged over many splits it is **0.38**.
 Full story: [docs/INCIDENTS.md](docs/INCIDENTS.md).
 
 ## Results
