@@ -108,3 +108,9 @@ def test_api_does_not_log_financials(caplog):
     logged = " ".join(r.getMessage() for r in caplog.records)
     assert "probability=" in logged
     assert str(example("healthy")["Attr1"]) not in logged
+
+
+def test_demo_page_and_examples():
+    assert "Will this company go bankrupt" in client.get("/").text
+    assert client.get("/examples/risky").json() == example("risky")
+    assert client.get("/examples/other").status_code == 422

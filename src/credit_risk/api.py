@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import uuid
 from functools import lru_cache
+from importlib.resources import files
+from pathlib import Path
 from typing import Literal
 
 import pandas as pd
 from fastapi import FastAPI
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field, create_model, model_validator
 
 from credit_risk.model import FEATURES, RiskModel
@@ -58,6 +62,17 @@ def get_model() -> RiskModel:
 
 
 app = FastAPI(title="Corporate Credit Risk API", version="1.0.0")
+
+
+@app.get("/", include_in_schema=False)
+def demo() -> HTMLResponse:
+    return HTMLResponse(files("credit_risk").joinpath("demo.html").read_text(encoding="utf-8"))
+
+
+@app.get("/examples/{name}")
+def example(name: Literal["risky", "healthy"]) -> dict[str, float | None]:
+    """A real, anonymous company from the public dataset, ready to send to /score."""
+    return json.loads(Path(f"examples/{name}_company.json").read_text())
 
 
 @app.get("/health")

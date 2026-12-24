@@ -7,6 +7,7 @@ RUN uv sync --no-default-groups --frozen --no-cache --no-install-project
 COPY src ./src
 RUN uv sync --no-default-groups --frozen --no-cache
 COPY artifacts ./artifacts
+COPY examples ./examples
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 RUN useradd --create-home app
 USER app

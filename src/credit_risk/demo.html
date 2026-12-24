@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corporate bankruptcy risk: live demo</title>
+<style>
+  :root { --bg:#f5f6f4; --card:#fff; --ink:#16211c; --muted:#5b6a62; --line:#dde3df; --good:#0b7a4b; --bad:#b3372f; --bar:#d98a83; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111714; --card:#1a221e; --ink:#eaf0ec; --muted:#9aaaa1; --line:#2d3933; --good:#4cc38a; --bad:#f0857c; --bar:#8f4540; } }
+  * { box-sizing:border-box } body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,sans-serif }
+  main { max-width:980px; margin:auto; padding:32px 16px 48px } h1 { font-size:1.7rem; line-height:1.2; margin:0 0 8px } h2 { font-size:1rem; margin:0 0 12px }
+  p { margin:0 0 12px } .muted { color:var(--muted); font-size:.9rem } a { color:inherit }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:16px; margin:20px 0 }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px; min-width:0 }
+  .pick { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px }
+  button { font:inherit; padding:8px 14px; border:1px solid var(--line); border-radius:8px; background:transparent; color:inherit; cursor:pointer }
+  button[aria-pressed=true] { border-color:var(--ink); font-weight:600 } :focus-visible { outline:2px solid var(--good); outline-offset:2px }
+  label { display:grid; grid-template-columns:1fr 110px; gap:12px; align-items:center; margin-bottom:8px; font-size:.9rem }
+  input { font:inherit; width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:inherit; text-align:right }
+  #prob { font-size:3rem; font-weight:700; line-height:1; font-variant-numeric:tabular-nums } #decision { font-size:1.2rem; font-weight:600; margin:6px 0 14px }
+  .approve { color:var(--good) } .decline { color:var(--bad) }
+  .track { position:relative; height:10px; border-radius:5px; background:var(--line); margin-bottom:6px } #fill { height:100%; border-radius:5px; background:currentColor; width:0; transition:width .2s }
+  #mark { position:absolute; top:-4px; width:2px; height:18px; background:var(--ink) }
+  ul { list-style:none; padding:0; margin:0 } li { margin-bottom:10px; font-size:.9rem } li i { display:block; height:6px; border-radius:3px; background:var(--bar); margin-top:4px }
+</style>
+</head>
+<body><main>
+<h1>Will this company go bankrupt within 3 years?</h1>
+<p class="muted">A calibrated CatBoost model scores 63 financial ratios and explains each decision. Pick a real, anonymous company from the dataset, then change its numbers.</p>
+<div class="grid">
+  <section>
+    <h2>Company</h2>
+    <div class="pick"><button id="risky" aria-pressed="false">One that went bankrupt</button><button id="healthy" aria-pressed="false">One that survived</button></div>
+    <div id="fields"></div>
+    <p class="muted">Eight of the 63 ratios are shown. In a real company they move together, so changing one alone is only an illustration.</p>
+  </section>
+  <section aria-live="polite">
+    <h2>Model's answer</h2>
+    <div id="prob">–</div><div id="decision">Loading</div>
+    <div class="track"><div id="fill"></div><div id="mark" hidden></div></div>
+    <p class="muted" id="cut"></p>
+    <h2>What raised the risk most</h2><ul id="reasons"></ul>
+  </section>
+</div>
+<p class="muted">Portfolio demo, not lending advice. The model misses many bankruptcies. Trained on Polish companies, 2000 to 2013 (UCI, CC BY 4.0). <a href="/docs">API docs</a> · <a href="https://github.com/Aryanpawar67/corporate-risk-model">Code and results</a></p>
+</main>
+<script>
+const SHOWN = { Attr24:"Gross profit over 3 years / assets", Attr26:"(Net profit + depreciation) / debts", Attr46:"(Current assets − inventory) / short-term debts",
+  Attr21:"Sales vs last year (1 = no change)", Attr9:"Sales / assets", Attr6:"Retained earnings / assets", Attr38:"Long-term capital / assets", Attr58:"Total costs / total sales" };
+const $ = id => document.getElementById(id); let company = {}, timer, latest = 0;
+const pct = p => p < .001 ? "<0.1%" : (100 * p).toFixed(1) + "%";
+async function score() {
+  const turn = ++latest;
+  try {
+    const res = await fetch("/score", { method:"POST", headers:{ "content-type":"application/json" }, body:JSON.stringify(company) });
+    if (!res.ok) throw new Error();
+    const r = await res.json(); if (turn !== latest) return;
+    const cls = r.decision; $("prob").textContent = pct(r.probability);
+    $("decision").textContent = cls === "decline" ? "Decline" : "Approve"; $("decision").className = $("fill").className = cls;
+    $("fill").style.width = 100 * r.probability + "%"; $("mark").hidden = false; $("mark").style.left = 100 * r.threshold + "%";
+    $("cut").textContent = `Declines at ${pct(r.threshold)} or more: a missed bankruptcy is assumed to cost 5 times a wrongly declined firm.`;
+    const max = Math.max(...r.reasons.map(x => x.contribution));
+    $("reasons").replaceChildren(...r.reasons.map(x => { const li = document.createElement("li"), bar = document.createElement("i");
+      li.textContent = `${x.description}: ${x.value === null ? "missing" : +x.value.toPrecision(3)}`; bar.style.width = 100 * x.contribution / max + "%"; li.append(bar); return li; }));
+  } catch { if (turn === latest) { $("decision").className = ""; $("decision").textContent = "Could not score this company. Please try again."; } }
+}
+async function pick(name) {
+  for (const n of ["risky", "healthy"]) $(n).setAttribute("aria-pressed", n === name);
+  company = await (await fetch("/examples/" + name)).json();
+  $("fields").replaceChildren(...Object.entries(SHOWN).map(([key, text]) => { const label = document.createElement("label"), input = document.createElement("input");
+    Object.assign(input, { type:"number", step:"any", value:company[key] ?? "" });
+    input.oninput = () => { company[key] = input.value === "" ? null : +input.value; clearTimeout(timer); timer = setTimeout(score, 250); };
+    label.append(text, input); return label; }));
+  score();
+}
+$("risky").onclick = () => pick("risky"); $("healthy").onclick = () => pick("healthy"); pick("risky");
+</script>
+</body></html>
