@@ -28,8 +28,15 @@ licence **CC BY 4.0**. 64 financial ratios per company; the target is bankruptcy
 Model comparison uses 5-fold stratified CV on **train** (mean ± std across folds). Validation is for choosing the
 threshold. Test is scored once, by the final evaluation script.
 
+## Tuning
+Random search, 15 candidates per model, by mean PR-AUC. Settings are chosen on one shuffle of the folds (seed 43) and
+every model is then scored on another (seed 42). Both shuffles reuse the training rows, so the scores may still be
+slightly optimistic; the test set gives the final answer. Models are compared by their fold-by-fold gap, because the
+folds themselves vary a lot (only about 59 bankruptcies in each). Chosen settings are in `configs/tuned_params.json`.
+
 ## Architecture
-`data.py` (download, clean, split) → `baseline.py` (CV on fixed folds) → `runs/` (config, seed, data hash, metrics).
+`data.py` (download, clean, split) → `baseline.py` (CV on fixed folds) → `tune.py` (settings from `models.py`)
+→ `runs/` (config, seed, data hash, metrics).
 Imputation and scaling live inside the pipeline, so they are refitted in each training fold.
 
 ## Options rejected and why
@@ -40,6 +47,8 @@ Imputation and scaling live inside the pipeline, so they are refitted in each tr
 | Combining several Polish files to reach 20,000 rows | The same firm could be in train and test, with no ID to detect it |
 | Imputing once before splitting | Leaks validation and test medians into training |
 | `StandardScaler` for logistic regression | Ratios have outliers up to 1e6; a rank-based transform handles them |
+| Optuna | Random search is enough for 5–7 settings, and adds no dependency |
+| Reporting the search's own best score | It is graded on the folds that picked it, so it flatters the model |
 | Keeping the first of two near-copies | The file is sorted by class, so this would silently delete 24 bankruptcies |
 
 ## Still to write
