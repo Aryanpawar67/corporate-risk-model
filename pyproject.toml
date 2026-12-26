@@ -3,6 +3,7 @@ name = "corporate-risk-model"
 version = "0.1.0"
 description = "Gradient-boosting ensemble (LightGBM, XGBoost, CatBoost) that flags high-risk borrowers, with honest imbalanced-data metrics, calibrated thresholds and a scoring API."
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
 # Only what the scoring API needs, so the Docker image stays small.
 dependencies = [

@@ -92,3 +92,5 @@ uv run python -m credit_risk.evaluate --reproduce   # check the published test r
 
 More: [model card](docs/MODEL_CARD.md) (including errors by company size) · [design decisions](docs/DESIGN.md) ·
 Data: [UCI Polish Companies Bankruptcy](https://archive.ics.uci.edu/dataset/365/polish+companies+bankruptcy+data), CC BY 4.0
+
+Code is under the [MIT licence](LICENSE). The dataset, and the two example companies taken from it, stay under CC BY 4.0.
